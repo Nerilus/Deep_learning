@@ -1,0 +1,73 @@
+# Fichiers de modèles volumineux
+*.pkl
+*.h5
+*.keras
+*.joblib
+
+# Datasets volumineux
+*.npy
+*.npz
+
+# Dossiers de résultats volumineux
+augmented_dataset_*/
+comprehensive_test_*/
+recognition_results_*/
+final_analysis_*/
+performance_comparison_*/
+realistic_digits_*/
+digit_samples_*/
+optimized_models_*/
+quick_augmented_models_*/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environnements virtuels
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.temp
+
+# Images volumineuses (garder seulement les petites)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+
+# Exceptions - garder ces fichiers
+!README.md
+!requirements.txt
+!*.md
+!*.py
+!*.txt
+!config*.py
+!main.py
+!load_models.py
+!optimize_models_complete.py
+!augment_dataset.py
+!train_with_augmented_dataset.py
+!quick_augmented_training.py
+!data_utils.py
+!model_utils.py

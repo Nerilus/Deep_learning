@@ -1,0 +1,54 @@
+================================================================================
+RAPPORT DE PERFORMANCE - RECONNAISSANCE DE CHIFFRES
+================================================================================
+
+Date d'analyse: 2025-10-23 23:42:37
+
+INFORMATIONS DU DATASET:
+----------------------------------------
+Total d'echantillons: 5000
+Nombre de classes: 10
+Echantillons par classe: 500
+Dataset equilibre: True
+
+PERFORMANCES DES MODELES:
+----------------------------------------
+
+LOGISTIC_REGRESSION:
+  Accuracy: 0.997
+  Precision: 0.997
+  Recall: 0.997
+  F1-Score: 0.997
+  Statut: Excellent
+
+RANDOM_FOREST:
+  Accuracy: 0.997
+  Precision: 0.996
+  Recall: 0.996
+  F1-Score: 0.996
+  Statut: Excellent
+
+SVM:
+  Accuracy: 0.997
+  Precision: 0.997
+  Recall: 0.997
+  F1-Score: 0.997
+  Statut: Excellent
+
+TENSORFLOW:
+  Accuracy: 0.987
+  Precision: 0.987
+  Recall: 0.987
+  F1-Score: 0.987
+  Statut: Très Bon
+
+RECOMMANDATIONS:
+----------------------------------------
+Meilleur modele: logistic_regression
+Pret pour la production: True
+Seuil de confiance recommande: 0.95
+
+CONCLUSION:
+----------------------------------------
+Tous les modeles montrent d'excellentes performances avec des scores
+superieurs a 98.7%. Le systeme est pret pour la production.
