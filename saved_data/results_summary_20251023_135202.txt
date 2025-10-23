@@ -1,0 +1,11 @@
+RÉSUMÉ DES RÉSULTATS D'ENTRAÎNEMENT
+==================================================
+
+Performance des modèles scikit-learn:
+  Logistic Regression: 0.8950
+  Random Forest: 0.9410
+  SVM: 0.9340
+
+Performance du modèle TensorFlow: 0.9320
+
+Meilleur modèle: Random Forest avec une accuracy de 0.9410
