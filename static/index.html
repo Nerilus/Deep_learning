@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconnaissance de Chiffres Manuscrits</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔢 Reconnaissance de Chiffres Manuscrits</h1>
+            <p class="subtitle">Téléchargez une image et découvrez quel chiffre le modèle reconnaît</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Zone de téléchargement -->
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📤</div>
+                    <p class="upload-text">Glissez-déposez une image ici</p>
+                    <p class="upload-subtext">ou cliquez pour sélectionner</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+                <div class="image-preview" id="imagePreview" style="display: none;">
+                    <img id="previewImage" alt="Aperçu">
+                    <button class="btn-remove" id="removeImage">✕</button>
+                </div>
+            </div>
+
+            <!-- Sélection du modèle -->
+            <div class="model-selection">
+                <label for="modelSelect">Choisir le modèle :</label>
+                <select id="modelSelect">
+                    <option value="tensorflow">TensorFlow (Recommandé)</option>
+                    <option value="logistic_regression">Logistic Regression</option>
+                    <option value="random_forest">Random Forest</option>
+                    <option value="svm">SVM</option>
+                </select>
+            </div>
+
+            <!-- Bouton de prédiction -->
+            <button class="btn-predict" id="predictBtn" disabled>
+                🔍 Analyser l'image
+            </button>
+
+            <!-- Résultats -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>Résultats de la prédiction</h2>
+                <div class="result-card">
+                    <div class="prediction-main">
+                        <div class="predicted-digit" id="predictedDigit">-</div>
+                        <div class="confidence" id="confidence">-</div>
+                    </div>
+                    <div class="model-info">
+                        <span>Modèle utilisé : <strong id="modelUsed">-</strong></span>
+                    </div>
+                </div>
+
+                <!-- Graphique des probabilités -->
+                <div class="probabilities-chart">
+                    <h3>Probabilités par chiffre</h3>
+                    <div class="chart-container" id="chartContainer"></div>
+                </div>
+            </div>
+
+            <!-- Message de chargement -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyse en cours...</p>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+        </div>
+
+        <footer>
+            <p>API de Reconnaissance de Chiffres Manuscrits - Powered by FastAPI</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
+

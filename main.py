@@ -5,6 +5,20 @@ Orchestrateur central avec options de ligne de commande
 import sys
 import os
 
+def run_api_server():
+    """Lance le serveur FastAPI pour servir les modèles"""
+    print("="*60)
+    print("LANCEMENT DU SERVEUR API FASTAPI")
+    print("="*60)
+    
+    try:
+        from api_server import run_server
+        run_server(host="0.0.0.0", port=8000)
+    except Exception as e:
+        print(f"Erreur lors du lancement du serveur API: {e}")
+        print("Assurez-vous que fastapi et uvicorn sont installés")
+        sys.exit(1)
+
 def run_optimization():
     """Lance l'optimisation avancée des modèles"""
     print("="*60)
@@ -42,25 +56,28 @@ def parse_arguments():
             return 'optimize'
         elif '--both' in sys.argv:
             return 'both'
+        elif '--api' in sys.argv or '--server' in sys.argv:
+            return 'api'
         elif '--help' in sys.argv or '-h' in sys.argv:
             print("Usage: python main.py [options]")
             print("Options:")
-            print("  --optimize    Lance l'optimisation avancée")
-            print("  --both        Lance les deux approches (MNIST + Optimisation)")
-            print("  --help, -h    Affiche cette aide")
-            print("  (aucune option) Lance l'entraînement MNIST standard")
+            print("  --api, --server  Lance le serveur FastAPI (par défaut)")
+            print("  --optimize       Lance l'optimisation avancée")
+            print("  --both           Lance les deux approches (MNIST + Optimisation)")
+            print("  --help, -h       Affiche cette aide")
+            print("  (aucune option)  Lance le serveur FastAPI par défaut")
             sys.exit(0)
         else:
             print("Option non reconnue. Utilisez --help pour voir les options disponibles.")
             sys.exit(1)
-    return 'mnist'
+    return 'api'  # Par défaut, lancer le serveur API
 
 def main():
     """
-    Fonction principale qui orchestre le processus d'entraînement.
+    Fonction principale qui orchestre le processus.
     
-    Cette fonction peut exécuter différents types d'entraînement selon les arguments:
-    - MNIST standard (par défaut)
+    Cette fonction peut exécuter différents modes selon les arguments:
+    - Serveur API FastAPI (par défaut, --api ou --server)
     - Optimisation avancée (--optimize)
     - Les deux approches (--both)
     
@@ -74,9 +91,14 @@ def main():
     print("PROJET DE RECONNAISSANCE DE CHIFFRES MANUSCRITS")
     print("="*60)
     
-    if mode == 'optimize':
+    if mode == 'api':
+        # Lance le serveur FastAPI (par défaut)
+        run_api_server()
+        
+    elif mode == 'optimize':
         # Lance uniquement l'optimisation
         run_optimization()
+        print("\nProjet termine avec succes !")
         
     elif mode == 'both':
         # Lance les deux approches
@@ -94,12 +116,12 @@ def main():
         print("MNIST Standard: Modèles de base pour comparaison")
         print("Optimisation: Modèles spécialisés pour tableaux de nombres")
         print("Les deux approches sont complémentaires !")
+        print("\nProjet termine avec succes !")
         
-    else:  # mode == 'mnist'
+    else:  # mode == 'mnist' (pour compatibilité)
         # Lance uniquement l'entraînement MNIST standard
         run_mnist_training()
-    
-    print("\nProjet termine avec succes !")
+        print("\nProjet termine avec succes !")
 
 if __name__ == "__main__":
     main()

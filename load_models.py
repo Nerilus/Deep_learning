@@ -22,7 +22,7 @@ def load_models():
     models = {}
     
     # 1. Logistic Regression
-    lr_path = os.path.join(MODELS_DIR, "Logistic_Regression_optimized.pkl")
+    lr_path = os.path.join(MODELS_DIR, "logistic_regression_optimized.pkl")
     if os.path.exists(lr_path):
         with open(lr_path, 'rb') as f:
             models['logistic_regression'] = pickle.load(f)
@@ -31,7 +31,7 @@ def load_models():
         print("[MANQUANT] Logistic Regression")
     
     # 2. Random Forest
-    rf_path = os.path.join(MODELS_DIR, "Random_Forest_optimized.pkl")
+    rf_path = os.path.join(MODELS_DIR, "random_forest_optimized.pkl")
     if os.path.exists(rf_path):
         with open(rf_path, 'rb') as f:
             models['random_forest'] = pickle.load(f)
@@ -40,7 +40,7 @@ def load_models():
         print("[MANQUANT] Random Forest")
     
     # 3. SVM
-    svm_path = os.path.join(MODELS_DIR, "SVM_optimized.pkl")
+    svm_path = os.path.join(MODELS_DIR, "svm_optimized.pkl")
     if os.path.exists(svm_path):
         with open(svm_path, 'rb') as f:
             models['svm'] = pickle.load(f)

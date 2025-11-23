@@ -1,0 +1,51 @@
+# Environnements virtuels
+venv/
+env/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Fichiers de développement
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Fichiers de documentation
+*.md
+!README.md
+
+# Fichiers de logs
+*.log
+logs/
+
+# Fichiers temporaires
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Fichiers de test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Fichiers batch Windows
+*.bat
+
+# Fichiers de configuration locaux
+.env
+.env.local
+
+# Dossiers de plots (optionnel, peut être gardé si nécessaire)
+# plots/
+
+# Exemples (optionnel)
+# examples/
+
