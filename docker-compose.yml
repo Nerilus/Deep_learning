@@ -7,12 +7,14 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Monter les modèles pour qu'ils soient accessibles
-      - ./models:/app/models:ro
+      # Monter les modèles pour qu'ils soient accessibles (écriture pour entraînement)
+      - ./models:/app/models
       # Monter le dossier static pour servir les fichiers web
       - ./static:/app/static
       # Optionnel : monter les données si nécessaire
       - ./dataset:/app/dataset:ro
+      # Monter le dossier plots pour sauvegarder les visualisations
+      - ./plots:/app/plots
     environment:
       - PYTHONUNBUFFERED=1
     restart: unless-stopped

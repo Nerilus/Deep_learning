@@ -1,98 +1,49 @@
 """
-Utilitaires pour les modèles
-Fonctions d'aide pour la création et l'évaluation des modèles
+Utilitaires pour les modèles.
+Ce module fournit les fonctions de visualisation et le registre central
+des gestionnaires spécifiques à chaque modèle.
 """
 import numpy as np
-import pickle
-import tensorflow as tf
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics import classification_report, confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-def create_logistic_regression():
-    """Crée un modèle de régression logistique"""
-    from sklearn.linear_model import LogisticRegression
-    return LogisticRegression(random_state=42, max_iter=1000)
+from model_handlers import MODEL_HANDLERS, get_model_handler
 
-def create_random_forest():
-    """Crée un modèle de forêt aléatoire"""
-    from sklearn.ensemble import RandomForestClassifier
-    return RandomForestClassifier(n_estimators=100, random_state=42)
 
-def create_svm():
-    """Crée un modèle SVM"""
-    from sklearn.svm import SVC
-    return SVC(random_state=42)
+def list_available_models():
+    """Retourne la liste des modèles supportés."""
+    return list(MODEL_HANDLERS.keys())
 
-def create_tensorflow_model(input_shape=784, num_classes=10):
-    """Crée un modèle TensorFlow"""
-    model = tf.keras.Sequential([
-        tf.keras.layers.Dense(512, activation='relu', input_shape=(input_shape,)),
-        tf.keras.layers.Dropout(0.3),
-        tf.keras.layers.Dense(256, activation='relu'),
-        tf.keras.layers.Dropout(0.3),
-        tf.keras.layers.Dense(num_classes, activation='softmax')
-    ])
-    
-    model.compile(
-        optimizer='adam',
-        loss='sparse_categorical_crossentropy',
-        metrics=['accuracy']
-    )
-    
-    return model
 
-def train_model(model, X_train, y_train, X_val=None, y_val=None, epochs=50, batch_size=128):
-    """Entraîne un modèle"""
-    if hasattr(model, 'fit'):
-        # Modèle scikit-learn
-        model.fit(X_train, y_train)
-        return model
-    else:
-        # Modèle TensorFlow
-        validation_data = (X_val, y_val) if X_val is not None else None
-        history = model.fit(
-            X_train, y_train,
-            epochs=epochs,
-            batch_size=batch_size,
-            validation_data=validation_data,
-            verbose=0
-        )
-        return model, history
+def create_model(model_name: str, **overrides):
+    """Crée un modèle via son gestionnaire dédié."""
+    handler = get_model_handler(model_name)
+    return handler.create_model(**overrides)
 
-def evaluate_model(model, X_test, y_test):
-    """Évalue un modèle"""
-    if hasattr(model, 'predict'):
-        # Modèle scikit-learn
-        y_pred = model.predict(X_test)
-        accuracy = accuracy_score(y_test, y_pred)
-        return accuracy, y_pred
-    else:
-        # Modèle TensorFlow
-        y_pred_proba = model.predict(X_test, verbose=0)
-        y_pred = np.argmax(y_pred_proba, axis=1)
-        accuracy = accuracy_score(y_test, y_pred)
-        return accuracy, y_pred
 
-def save_model(model, filepath):
-    """Sauvegarde un modèle"""
-    if filepath.endswith('.pkl'):
-        with open(filepath, 'wb') as f:
-            pickle.dump(model, f)
-    elif filepath.endswith('.keras') or filepath.endswith('.h5'):
-        model.save(filepath)
-    else:
-        raise ValueError("Format de fichier non supporte")
+def train_model(model_name: str, model, *args, **kwargs):
+    """Délègue l'entraînement au gestionnaire du modèle."""
+    handler = get_model_handler(model_name)
+    return handler.train_model(model, *args, **kwargs)
 
-def load_model(filepath):
-    """Charge un modèle"""
-    if filepath.endswith('.pkl'):
-        with open(filepath, 'rb') as f:
-            return pickle.load(f)
-    elif filepath.endswith('.keras') or filepath.endswith('.h5'):
-        return tf.keras.models.load_model(filepath)
-    else:
-        raise ValueError("Format de fichier non supporte")
+
+def evaluate_model(model_name: str, model, *args, **kwargs):
+    """Délègue l'évaluation au gestionnaire du modèle."""
+    handler = get_model_handler(model_name)
+    return handler.evaluate_model(model, *args, **kwargs)
+
+
+def save_model(model_name: str, model, *args, **kwargs):
+    """Sauvegarde un modèle via son gestionnaire."""
+    handler = get_model_handler(model_name)
+    return handler.save_model(model, *args, **kwargs)
+
+
+def load_model(model_name: str, *args, **kwargs):
+    """Charge un modèle via son gestionnaire."""
+    handler = get_model_handler(model_name)
+    return handler.load_model(*args, **kwargs)
 
 def create_confusion_matrix(y_true, y_pred, model_name, save_path=None):
     """Crée une matrice de confusion"""
