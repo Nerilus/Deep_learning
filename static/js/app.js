@@ -1,6 +1,6 @@
-// Application JavaScript pour la reconnaissance de chiffres manuscrits
+// Application JavaScript moderne pour la reconnaissance de chiffres manuscrits
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = window.location.origin;
 
 // Éléments DOM
 const uploadArea = document.getElementById('uploadArea');
@@ -9,45 +9,69 @@ const imagePreview = document.getElementById('imagePreview');
 const previewImage = document.getElementById('previewImage');
 const removeImageBtn = document.getElementById('removeImage');
 const predictBtn = document.getElementById('predictBtn');
-const modelSelect = document.getElementById('modelSelect');
+const modelCards = document.querySelectorAll('.model-card');
 const resultsSection = document.getElementById('resultsSection');
 const loading = document.getElementById('loading');
 const errorMessage = document.getElementById('errorMessage');
+const errorText = errorMessage.querySelector('.error-text');
 const predictedDigit = document.getElementById('predictedDigit');
 const confidence = document.getElementById('confidence');
 const modelUsed = document.getElementById('modelUsed');
 const chartContainer = document.getElementById('chartContainer');
 
+let selectedModel = 'tensorflow';
+
+// Initialisation
+init();
+
+function init() {
+    setupEventListeners();
+    checkAPIHealth();
+}
+
+function setupEventListeners() {
+    // Upload area
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', handleDragOver);
+    uploadArea.addEventListener('dragleave', handleDragLeave);
+    uploadArea.addEventListener('drop', handleDrop);
+    
+    // File input
+    fileInput.addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
+    
+    // Remove image
+    removeImageBtn.addEventListener('click', removeImage);
+    
+    // Predict button
+    predictBtn.addEventListener('click', handlePredict);
+    
+    // Model selection
+    modelCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const model = card.dataset.model;
+            selectModel(model);
+        });
+    });
+}
+
 // Gestion du drag & drop
-uploadArea.addEventListener('click', () => fileInput.click());
-uploadArea.addEventListener('dragover', handleDragOver);
-uploadArea.addEventListener('dragleave', handleDragLeave);
-uploadArea.addEventListener('drop', handleDrop);
-
-fileInput.addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
-
-removeImageBtn.addEventListener('click', () => {
-    imagePreview.style.display = 'none';
-    fileInput.value = '';
-    predictBtn.disabled = true;
-    resultsSection.style.display = 'none';
-});
-
-predictBtn.addEventListener('click', handlePredict);
-
 function handleDragOver(e) {
     e.preventDefault();
+    e.stopPropagation();
     uploadArea.classList.add('dragover');
 }
 
 function handleDragLeave(e) {
     e.preventDefault();
+    e.stopPropagation();
     uploadArea.classList.remove('dragover');
 }
 
 function handleDrop(e) {
     e.preventDefault();
+    e.stopPropagation();
     uploadArea.classList.remove('dragover');
+    
     const file = e.dataTransfer.files[0];
     if (file && file.type.startsWith('image/')) {
         handleFileSelect(file);
@@ -69,10 +93,42 @@ function handleFileSelect(file) {
         predictBtn.disabled = false;
         hideError();
         resultsSection.style.display = 'none';
+        
+        // Animation
+        imagePreview.style.animation = 'none';
+        setTimeout(() => {
+            imagePreview.style.animation = 'slideUp 0.4s ease';
+        }, 10);
     };
     reader.readAsDataURL(file);
 }
 
+function removeImage() {
+    imagePreview.style.display = 'none';
+    fileInput.value = '';
+    predictBtn.disabled = true;
+    resultsSection.style.display = 'none';
+    hideError();
+}
+
+// Sélection du modèle
+function selectModel(model) {
+    selectedModel = model;
+    
+    // Mettre à jour l'UI
+    modelCards.forEach(card => {
+        const radio = card.querySelector('input[type="radio"]');
+        if (card.dataset.model === model) {
+            radio.checked = true;
+            card.classList.add('selected');
+        } else {
+            radio.checked = false;
+            card.classList.remove('selected');
+        }
+    });
+}
+
+// Prédiction
 async function handlePredict() {
     if (!fileInput.files[0]) {
         showError('Veuillez sélectionner une image d\'abord.');
@@ -80,18 +136,16 @@ async function handlePredict() {
     }
 
     // Afficher le chargement
-    loading.style.display = 'block';
+    showLoading();
     resultsSection.style.display = 'none';
     hideError();
     predictBtn.disabled = true;
 
     try {
-        // Créer FormData pour l'upload du fichier
         const formData = new FormData();
         formData.append('file', fileInput.files[0]);
-        formData.append('model_name', modelSelect.value);
+        formData.append('model_name', selectedModel);
         
-        // Faire la requête à l'API
         const response = await fetch(`${API_BASE_URL}/predict/image`, {
             method: 'POST',
             body: formData
@@ -108,29 +162,48 @@ async function handlePredict() {
     } catch (error) {
         showError(`Erreur : ${error.message}`);
     } finally {
-        loading.style.display = 'none';
+        hideLoading();
         predictBtn.disabled = false;
     }
 }
 
-// La fonction processImage n'est plus nécessaire car le serveur traite l'image
-// Mais on la garde pour l'affichage de l'aperçu (déjà géré par handleFileSelect)
-
+// Affichage des résultats
 function displayResults(result) {
-    // Afficher le chiffre prédit
+    // Animer le chiffre prédit
     predictedDigit.textContent = result.predicted_digit;
-    confidence.textContent = `Confiance : ${(result.confidence * 100).toFixed(2)}%`;
-    modelUsed.textContent = result.model_used;
+    predictedDigit.style.animation = 'none';
+    setTimeout(() => {
+        predictedDigit.style.animation = 'scaleIn 0.5s ease';
+    }, 10);
+    
+    // Afficher la confiance
+    const confidencePercent = (result.confidence * 100).toFixed(1);
+    confidence.textContent = `${confidencePercent}%`;
+    
+    // Afficher le modèle utilisé
+    const modelNames = {
+        'tensorflow': 'TensorFlow',
+        'logistic_regression': 'Logistic Regression',
+        'random_forest': 'Random Forest',
+        'svm': 'SVM'
+    };
+    modelUsed.textContent = modelNames[result.model_used] || result.model_used;
 
     // Afficher le graphique des probabilités
     if (result.probabilities) {
-        displayProbabilitiesChart(result.probabilities);
+        displayProbabilitiesChart(result.probabilities, result.predicted_digit);
     }
 
+    // Afficher la section résultats avec animation
     resultsSection.style.display = 'block';
+    resultsSection.style.animation = 'none';
+    setTimeout(() => {
+        resultsSection.style.animation = 'slideUp 0.5s ease';
+    }, 10);
 }
 
-function displayProbabilitiesChart(probabilities) {
+// Graphique des probabilités
+function displayProbabilitiesChart(probabilities, predictedDigit) {
     chartContainer.innerHTML = '';
     
     const maxProb = Math.max(...probabilities);
@@ -138,6 +211,10 @@ function displayProbabilitiesChart(probabilities) {
     probabilities.forEach((prob, index) => {
         const bar = document.createElement('div');
         bar.className = 'probability-bar';
+        
+        if (index === parseInt(predictedDigit)) {
+            bar.classList.add('highlighted');
+        }
         
         const label = document.createElement('div');
         label.className = 'probability-label';
@@ -148,14 +225,11 @@ function displayProbabilitiesChart(probabilities) {
         
         const fill = document.createElement('div');
         fill.className = 'probability-fill';
-        fill.style.height = `${(prob / maxProb) * 100}%`;
         
-        // Mettre en évidence la prédiction
-        if (index === parseInt(predictedDigit.textContent)) {
-            fill.style.background = 'linear-gradient(to top, #4caf50, #8bc34a)';
-            label.style.color = '#4caf50';
-            label.style.fontWeight = 'bold';
-        }
+        // Animer la hauteur
+        setTimeout(() => {
+            fill.style.height = `${(prob / maxProb) * 100}%`;
+        }, index * 30);
         
         const percent = document.createElement('div');
         percent.className = 'probability-percent';
@@ -170,24 +244,50 @@ function displayProbabilitiesChart(probabilities) {
     });
 }
 
+// Gestion du chargement
+function showLoading() {
+    loading.style.display = 'flex';
+}
+
+function hideLoading() {
+    loading.style.display = 'none';
+}
+
+// Gestion des erreurs
 function showError(message) {
-    errorMessage.textContent = message;
-    errorMessage.style.display = 'block';
+    errorText.textContent = message;
+    errorMessage.style.display = 'flex';
+    errorMessage.style.animation = 'none';
+    setTimeout(() => {
+        errorMessage.style.animation = 'slideInRight 0.3s ease';
+    }, 10);
 }
 
 function hideError() {
     errorMessage.style.display = 'none';
 }
 
-// Vérifier la santé de l'API au chargement
-window.addEventListener('load', async () => {
+// Vérification de la santé de l'API
+async function checkAPIHealth() {
     try {
         const response = await fetch(`${API_BASE_URL}/health`);
         if (!response.ok) {
             showError('L\'API n\'est pas disponible. Assurez-vous que le serveur est démarré.');
         }
     } catch (error) {
-        showError('Impossible de se connecter à l\'API. Assurez-vous que le serveur est démarré sur le port 8000.');
+        // Ne pas afficher d'erreur au chargement si l'API n'est pas disponible
+        // L'utilisateur verra l'erreur s'il essaie de faire une prédiction
+        console.log('API non disponible:', error.message);
     }
-});
+}
 
+// Fermeture automatique des erreurs après 5 secondes
+let errorTimeout;
+const originalShowError = showError;
+showError = function(message) {
+    originalShowError(message);
+    clearTimeout(errorTimeout);
+    errorTimeout = setTimeout(() => {
+        hideError();
+    }, 5000);
+};

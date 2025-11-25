@@ -3,83 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reconnaissance de Chiffres Manuscrits</title>
+    <title>Reconnaissance de Chiffres Manuscrits | IA</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="background-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
     <div class="container">
-        <header>
-            <h1>🔢 Reconnaissance de Chiffres Manuscrits</h1>
-            <p class="subtitle">Téléchargez une image et découvrez quel chiffre le modèle reconnaît</p>
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🤖</div>
+                    <div class="logo-text">
+                        <h1>DigitAI</h1>
+                        <p class="tagline">Reconnaissance intelligente de chiffres</p>
+                    </div>
+                </div>
+            </div>
         </header>
 
-        <div class="main-content">
+        <main class="main-content">
             <!-- Zone de téléchargement -->
-            <div class="upload-section">
+            <section class="upload-section">
+                <div class="section-header">
+                    <h2>Charger une image</h2>
+                    <p>Glissez-déposez ou cliquez pour sélectionner</p>
+                </div>
+                
                 <div class="upload-area" id="uploadArea">
-                    <div class="upload-icon">📤</div>
-                    <p class="upload-text">Glissez-déposez une image ici</p>
-                    <p class="upload-subtext">ou cliquez pour sélectionner</p>
+                    <div class="upload-content">
+                        <div class="upload-icon-wrapper">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p class="upload-text">Glissez votre image ici</p>
+                        <p class="upload-subtext">ou cliquez pour parcourir</p>
+                        <div class="upload-formats">
+                            <span class="format-badge">PNG</span>
+                            <span class="format-badge">JPG</span>
+                            <span class="format-badge">JPEG</span>
+                        </div>
+                    </div>
                     <input type="file" id="fileInput" accept="image/*" hidden>
                 </div>
+
                 <div class="image-preview" id="imagePreview" style="display: none;">
-                    <img id="previewImage" alt="Aperçu">
-                    <button class="btn-remove" id="removeImage">✕</button>
+                    <div class="preview-wrapper">
+                        <img id="previewImage" alt="Aperçu">
+                        <button class="btn-remove" id="removeImage" aria-label="Supprimer l'image">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sélection du modèle -->
+            <section class="model-section">
+                <div class="section-header">
+                    <h2>Choisir le modèle</h2>
+                    <p>Sélectionnez l'algorithme d'IA à utiliser</p>
+                </div>
+                
+                <div class="model-grid">
+                    <label class="model-card" data-model="tensorflow">
+                        <input type="radio" name="model" value="tensorflow" checked>
+                        <div class="model-card-content">
+                            <div class="model-icon">🧠</div>
+                            <div class="model-name">TensorFlow</div>
+                            <div class="model-desc">Deep Learning</div>
+                            <div class="model-badge recommended">Recommandé</div>
+                        </div>
+                    </label>
+                    
+                    <label class="model-card" data-model="random_forest">
+                        <input type="radio" name="model" value="random_forest">
+                        <div class="model-card-content">
+                            <div class="model-icon">🌲</div>
+                            <div class="model-name">Random Forest</div>
+                            <div class="model-desc">Ensemble Learning</div>
+                        </div>
+                    </label>
+                    
+                    <label class="model-card" data-model="logistic_regression">
+                        <input type="radio" name="model" value="logistic_regression">
+                        <div class="model-card-content">
+                            <div class="model-icon">📊</div>
+                            <div class="model-name">Logistic Regression</div>
+                            <div class="model-desc">Classification</div>
+                        </div>
+                    </label>
+                    
+                    <label class="model-card" data-model="svm">
+                        <input type="radio" name="model" value="svm">
+                        <div class="model-card-content">
+                            <div class="model-icon">⚡</div>
+                            <div class="model-name">SVM</div>
+                            <div class="model-desc">Support Vector</div>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Bouton d'analyse -->
+            <button class="btn-analyze" id="predictBtn" disabled>
+                <span class="btn-text">Analyser l'image</span>
+                <span class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Message de chargement -->
+            <div class="loading-overlay" id="loading" style="display: none;">
+                <div class="loading-content">
+                    <div class="spinner-wrapper">
+                        <div class="spinner"></div>
+                    </div>
+                    <p class="loading-text">Analyse en cours...</p>
+                    <p class="loading-subtext">L'IA traite votre image</p>
                 </div>
             </div>
 
-            <!-- Sélection du modèle -->
-            <div class="model-selection">
-                <label for="modelSelect">Choisir le modèle :</label>
-                <select id="modelSelect">
-                    <option value="tensorflow">TensorFlow (Recommandé)</option>
-                    <option value="logistic_regression">Logistic Regression</option>
-                    <option value="random_forest">Random Forest</option>
-                    <option value="svm">SVM</option>
-                </select>
-            </div>
-
-            <!-- Bouton de prédiction -->
-            <button class="btn-predict" id="predictBtn" disabled>
-                🔍 Analyser l'image
-            </button>
-
             <!-- Résultats -->
-            <div class="results-section" id="resultsSection" style="display: none;">
-                <h2>Résultats de la prédiction</h2>
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <h2>Résultats de l'analyse</h2>
+                    <p>Prédiction et probabilités</p>
+                </div>
+
                 <div class="result-card">
-                    <div class="prediction-main">
-                        <div class="predicted-digit" id="predictedDigit">-</div>
-                        <div class="confidence" id="confidence">-</div>
+                    <div class="prediction-display">
+                        <div class="predicted-digit-wrapper">
+                            <div class="predicted-digit" id="predictedDigit">-</div>
+                            <div class="digit-label">Chiffre prédit</div>
+                        </div>
+                        <div class="confidence-display">
+                            <div class="confidence-value" id="confidence">-</div>
+                            <div class="confidence-label">Niveau de confiance</div>
+                        </div>
                     </div>
-                    <div class="model-info">
-                        <span>Modèle utilisé : <strong id="modelUsed">-</strong></span>
+                    <div class="model-badge-result">
+                        <span class="model-label">Modèle :</span>
+                        <span class="model-name-result" id="modelUsed">-</span>
                     </div>
                 </div>
 
                 <!-- Graphique des probabilités -->
-                <div class="probabilities-chart">
+                <div class="probabilities-section">
                     <h3>Probabilités par chiffre</h3>
                     <div class="chart-container" id="chartContainer"></div>
                 </div>
-            </div>
-
-            <!-- Message de chargement -->
-            <div class="loading" id="loading" style="display: none;">
-                <div class="spinner"></div>
-                <p>Analyse en cours...</p>
-            </div>
+            </section>
 
             <!-- Message d'erreur -->
-            <div class="error-message" id="errorMessage" style="display: none;"></div>
-        </div>
+            <div class="error-toast" id="errorMessage" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <div class="error-text"></div>
+                <button class="error-close" onclick="this.parentElement.style.display='none'">×</button>
+            </div>
+        </main>
 
-        <footer>
-            <p>API de Reconnaissance de Chiffres Manuscrits - Powered by FastAPI</p>
+        <footer class="footer">
+            <p>Powered by <strong>FastAPI</strong> & <strong>TensorFlow</strong></p>
+            <p class="footer-subtext">Reconnaissance de chiffres manuscrits avec Intelligence Artificielle</p>
         </footer>
     </div>
 
     <script src="/static/js/app.js"></script>
 </body>
 </html>
-
