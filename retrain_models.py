@@ -8,9 +8,11 @@ import numpy as np
 import pickle
 from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
+from collections import defaultdict
 import warnings
 warnings.filterwarnings('ignore')
 
+from PIL import Image
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, classification_report
@@ -18,9 +20,79 @@ from sklearn.metrics import accuracy_score, classification_report
 from config_paths import (
     DATASET_DIR, MODELS_DIR, PLOTS_DIR,
     X_SPECIFIC_PATH, Y_SPECIFIC_PATH,
+    SAMPLES_DIR,
     ensure_directories
 )
 from model_handlers import get_model_handler
+
+def save_dataset_samples(
+    X: np.ndarray,
+    y: np.ndarray,
+    samples_per_class: int = 5,
+    output_dir: str = SAMPLES_DIR,
+    sample_scale: int = 10
+) -> None:
+    """
+    Sauvegarde quelques échantillons du dataset sous forme d'images PNG.
+
+    Les fichiers sont organisés par classe (./samples/0, ./samples/1, ...).
+    Cette fonction est exécutée sur l'hôte pour permettre des tests rapides
+    via le serveur web sans dépendre d'un volume Docker.
+    """
+    if samples_per_class <= 0:
+        return
+
+    unique_labels = np.unique(y)
+    os.makedirs(output_dir, exist_ok=True)
+
+    saved_counts = {int(label): 0 for label in unique_labels}
+
+    # Nettoyer les dossiers existants pour éviter de mélanger les versions
+    for label in unique_labels:
+        label_dir = os.path.join(output_dir, str(int(label)))
+        os.makedirs(label_dir, exist_ok=True)
+        for filename in os.listdir(label_dir):
+            if filename.lower().endswith(".png"):
+                try:
+                    os.remove(os.path.join(label_dir, filename))
+                except OSError:
+                    pass
+
+    total_needed = samples_per_class * len(unique_labels)
+    saved_total = 0
+
+    for image, label in zip(X, y):
+        label = int(label)
+        if saved_counts[label] >= samples_per_class:
+            continue
+
+        try:
+            image_2d = image.reshape(28, 28)
+        except ValueError:
+            # Si les données ne correspondent pas à 28x28, on saute l'échantillon
+            continue
+
+        # Remettre les pixels sur une plage 0-255 pour la sauvegarde PNG
+        image_2d = np.clip(image_2d, 0, 1)
+        image_uint8 = (image_2d * 255).astype(np.uint8)
+
+        label_dir = os.path.join(output_dir, str(label))
+        filename = os.path.join(label_dir, f"sample_{saved_counts[label] + 1}.png")
+
+        pil_image = Image.fromarray(image_uint8, mode='L')
+        if sample_scale > 1:
+            target_size = (28 * sample_scale, 28 * sample_scale)
+            pil_image = pil_image.resize(target_size, resample=Image.BILINEAR)
+
+        pil_image.save(filename)
+
+        saved_counts[label] += 1
+        saved_total += 1
+
+        if saved_total >= total_needed:
+            break
+
+    print(f"[OK] {saved_total} échantillons sauvegardés dans {output_dir}")
 
 def load_training_data():
     """Charge les données d'entraînement"""
@@ -96,8 +168,11 @@ def load_hyperparameters(config_path: Optional[str] = None) -> Dict[str, Dict[st
             "probability": True
         },
         "tensorflow": {
-            "hidden_layers": [512, 256, 128],
-            "dropout_rate": 0.4,
+            "filters": [8, 16],
+            "kernel_size": [3, 3],
+            "pool_size": [2, 2],
+            "dense_units": 100,
+            "dropout_rate": 0.5,
             "activation": "relu",
             "output_activation": "softmax",
             "optimizer": "adam",
@@ -318,7 +393,9 @@ def compare_with_existing_models(
 def retrain_all_models(
     config_path: Optional[str] = None,
     models_to_train: Optional[list] = None,
-    version_suffix: Optional[str] = None
+    version_suffix: Optional[str] = None,
+    samples_per_class: int = 5,
+    sample_scale: int = 10
 ) -> Dict[str, Any]:
     """
     Ré-entraîne tous les modèles avec de nouveaux hyperparamètres
@@ -349,6 +426,14 @@ def retrain_all_models(
     print(f"\n[INFO] Données d'entraînement: {X_train.shape}")
     print(f"[INFO] Données de test: {X_test.shape}")
     
+    # Sauvegarder quelques échantillons pour le serveur web
+    save_dataset_samples(
+        X_test,
+        y_test,
+        samples_per_class=samples_per_class,
+        sample_scale=max(1, sample_scale)
+    )
+
     # Normaliser les données
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
@@ -462,13 +547,27 @@ def main():
         default=None,
         help="Suffixe de version pour les modèles sauvegardés"
     )
+    parser.add_argument(
+        "--samples-per-class",
+        type=int,
+        default=5,
+        help="Nombre d'échantillons par classe à sauvegarder en PNG (défaut: 5)"
+    )
+    parser.add_argument(
+        "--sample-scale",
+        type=int,
+        default=10,
+        help="Facteur d'agrandissement des PNG (défaut: 10 => 280x280)"
+    )
     
     args = parser.parse_args()
     
     retrain_all_models(
         config_path=args.config,
         models_to_train=args.models,
-        version_suffix=args.version
+        version_suffix=args.version,
+        samples_per_class=max(0, args.samples_per_class),
+        sample_scale=max(1, args.sample_scale)
     )
 
 if __name__ == "__main__":

@@ -276,7 +276,7 @@ def load_models():
         print("[OK] SVM charge")
     
     # Charger TensorFlow
-    tf_path = os.path.join(MODELS_DIR, "tensorflow_optimized.keras")
+    tf_path = os.path.join(MODELS_DIR, "tensorflow_retrained_20251127_112255.keras")
     if os.path.exists(tf_path):
         import tensorflow as tf
         models['tensorflow'] = tf.keras.models.load_model(tf_path)

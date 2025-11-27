@@ -15,6 +15,7 @@ services:
       - ./dataset:/app/dataset:ro
       # Monter le dossier plots pour sauvegarder les visualisations
       - ./plots:/app/plots
+      - ./samples:/app/samples
     environment:
       - PYTHONUNBUFFERED=1
     restart: unless-stopped

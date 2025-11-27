@@ -35,6 +35,10 @@ DATASET_DIR = os.path.join(BASE_DIR, "dataset")
 # Même principe que DATASET_DIR
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 
+# SAMPLES_DIR : dossier contenant les échantillons sauvegardés (PNG)
+# Utilisé pour tester rapidement les modèles via l'interface web
+SAMPLES_DIR = os.path.join(BASE_DIR, "samples")
+
 # PLOTS_DIR : dossier contenant les visualisations et graphiques
 # Même principe que DATASET_DIR
 PLOTS_DIR = os.path.join(BASE_DIR, "plots")
@@ -73,7 +77,7 @@ SVM_PATH = os.path.join(MODELS_DIR, "SVM_optimized.pkl")
 # Format .keras : format moderne TensorFlow (remplace .h5)
 # Pourquoi .keras ? Format standard TensorFlow 2.x, sauvegarde architecture + poids
 # Alternative : .h5 (ancien format), .pb (protobuf), mais .keras est recommandé
-TENSORFLOW_PATH = os.path.join(MODELS_DIR, "tensorflow_optimized.keras")
+TENSORFLOW_PATH = os.path.join(MODELS_DIR, "tensorflow_retrained_20251127_112255.keras")
 
 # SCALER_PATH : chemin vers le StandardScaler sauvegardé
 # Pourquoi sauvegarder le scaler ? Nécessaire pour normaliser les nouvelles données
@@ -114,7 +118,7 @@ def ensure_directories():
     """
     # Liste des dossiers à créer
     # Pourquoi liste ? Permet d'itérer facilement
-    directories = [DATASET_DIR, MODELS_DIR, PLOTS_DIR]
+    directories = [DATASET_DIR, MODELS_DIR, PLOTS_DIR, SAMPLES_DIR]
     
     # Itère sur chaque dossier
     for directory in directories:

@@ -49,7 +49,7 @@ def load_models():
         print("[MANQUANT] SVM")
     
     # 4. TensorFlow
-    tf_path = os.path.join(MODELS_DIR, "tensorflow_optimized.keras")
+    tf_path = os.path.join(MODELS_DIR, "tensorflow_retrained_20251127_112255.keras")
     if os.path.exists(tf_path):
         models['tensorflow'] = tf.keras.models.load_model(tf_path)
         print("[OK] TensorFlow charge")
